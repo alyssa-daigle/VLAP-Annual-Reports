@@ -284,9 +284,17 @@ data_reformat <- function(INPUT_PATH) {
         is.na(DEPTHZONE))
     )
 
+  ## REPORTING PERIOD -----------------------------------------------------------
+
+  report_start <- as.Date(paste0(YEAR, "-05-01"))
+  report_end <- as.Date(paste0(YEAR, "-10-01"))
+
   # Keep all records for lakes that have data in the current YEAR
   lake_years <- data_long |>
-    filter(year == YEAR) |>
+    filter(
+      STARTDATE >= report_start,
+      STARTDATE < report_end
+    ) |>
     distinct(RELLAKE)
 
   data_long <- data_long |>
@@ -295,7 +303,10 @@ data_reformat <- function(INPUT_PATH) {
   ## CURRENT YEAR MONTHLY DATA -------------------------------------------------
 
   data_monthly <- data_long |>
-    dplyr::filter(year == YEAR) |>
+    dplyr::filter(
+      STARTDATE >= report_start,
+      STARTDATE < report_end
+    ) |>
     dplyr::mutate(
       month = lubridate::month(STARTDATE),
       month_name = lubridate::month(
@@ -329,9 +340,11 @@ data_reformat <- function(INPUT_PATH) {
     )
 
   ## CURRENT YEAR INDIVIDUAL DATA POINTS -----------------------------------
-
   data_current_year_points <- data_long |>
-    dplyr::filter(year == YEAR) |>
+    dplyr::filter(
+      STARTDATE >= report_start,
+      STARTDATE < report_end
+    ) |>
 
     # Keep individual sample information
     dplyr::select(
@@ -491,7 +504,12 @@ data_reformat <- function(INPUT_PATH) {
       STARTDATE = as.Date(STARTDATE, format = "%d-%b-%y"),
       year = lubridate::year(STARTDATE)
     ) |>
-    (\(df) df[df$RELLAKE %in% df$RELLAKE[df$year == YEAR], ])()
+    (\(df) df[df$RELLAKE %in% df$RELLAKE[df$year == YEAR], ])() |>
+    dplyr::filter(
+      year != YEAR |
+        (STARTDATE >= report_start &
+          STARTDATE < report_end)
+    )
 
   ## ANNUAL MEDIANS ----------------------------------------------------------
 
