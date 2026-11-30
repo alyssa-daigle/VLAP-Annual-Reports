@@ -48,7 +48,7 @@ The individual scripts called by **`00_make_all.R`** include:
 Note that the master data file for all chemical data is stored locally due to its large sizes. Contact me to obtain files.
 
 -   **`VLAP_alldata[YEAR].csv`**: data generated from SQL EMD data pull; needs to be re-copied into this repo annually.
--   **`LAKEMAP.csv`**: provides a comprehensive list of all lakes and their stations participating in VLAP.
+-   **`LAKEMAP_final.csv`**: provides a comprehensive list of all lakes and their stations participating in VLAP.
 -   **`master-DO-[YEAR].xlsm`**: copy of the master DO file; needs to be re-copied into this repo annually.
 -   **`Historical_Phytoplankton_Data_Thru[YEAR].xlsm`**: copy of the master phytoplankton file; needs to be re-copied into this repo annually.
 

@@ -340,6 +340,7 @@ data_reformat <- function(INPUT_PATH) {
     )
 
   ## CURRENT YEAR INDIVIDUAL DATA POINTS -----------------------------------
+
   data_current_year_points <- data_long |>
     dplyr::filter(
       STARTDATE >= report_start,
@@ -467,6 +468,70 @@ data_reformat <- function(INPUT_PATH) {
 
     # Remove sorting columns
     dplyr::select(-station_order, -zone_order)
+
+  ## STANDARDIZE LAKE AND TOWN ASSIGNMENTS -------------------------------
+
+  # Read station-to-lake mapping
+  LAKEMAP <- read.csv(
+    file.path(INPUT_PATH, "LAKEMAP_final.csv"),
+    stringsAsFactors = FALSE
+  )
+
+  # Apply LAKEMAP lake assignments
+  data_current_year_points <- data_current_year_points |>
+    dplyr::left_join(
+      LAKEMAP |>
+        dplyr::select(
+          STATIONID,
+          lake = RELLAKE
+        ),
+      by = c("Station ID" = "STATIONID")
+    ) |>
+    dplyr::mutate(
+      RELLAKE = dplyr::if_else(
+        !is.na(lake),
+        lake,
+        RELLAKE
+      )
+    ) |>
+    dplyr::select(-lake)
+
+  # Create station prefix for identifying stations with multiple towns
+  data_current_year_points <- data_current_year_points |>
+    dplyr::mutate(
+      STN_PREFIX = stringr::str_sub(`Station ID`, 1, 6),
+
+      # Special handling for Long Pond
+      TOWN = dplyr::if_else(
+        RELLAKE == "LONG POND" &
+          TOWN %in% c("PELHAM", "DRACUT"),
+        "PELHAM",
+        TOWN
+      )
+    )
+
+  # Identify the dominant town for each lake and station prefix
+  dominant_town <- data_current_year_points |>
+    dplyr::group_by(RELLAKE, STN_PREFIX) |>
+    dplyr::count(TOWN, sort = TRUE) |>
+    dplyr::slice_max(n, n = 1) |>
+    dplyr::ungroup() |>
+    dplyr::select(
+      RELLAKE,
+      STN_PREFIX,
+      DOM_TOWN = TOWN
+    )
+
+  # Assign the dominant town to each station
+  data_current_year_points <- data_current_year_points |>
+    dplyr::left_join(
+      dominant_town,
+      by = c("RELLAKE", "STN_PREFIX")
+    ) |>
+    dplyr::mutate(
+      TOWN = DOM_TOWN
+    ) |>
+    dplyr::select(-STN_PREFIX, -DOM_TOWN)
 
   ## WIDE FORMAT ----------------------------------------------------------
 

@@ -9,7 +9,7 @@ make_CYA_table <- function(data_long, TABLE_PATH, INPUT_PATH) {
   # -----------------------------
   # lake mapping
   # -----------------------------
-  LAKEMAP <- read.csv(file.path(INPUT_PATH, "LAKEMAP.csv"))
+  LAKEMAP <- read.csv(file.path(INPUT_PATH, "LAKEMAP_final.csv"))
 
   # -----------------------------
   # base table

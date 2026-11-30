@@ -23,7 +23,7 @@ report_gen <- function() {
   }
 
   # ---- load lake map (YEAR-agnostic static lookup file) ----
-  LAKEMAP <- read.csv(file.path(INPUT_PATH, "LAKEMAP.csv"))
+  LAKEMAP <- read.csv(file.path(INPUT_PATH, "LAKEMAP_final.csv"))
 
   lake_reports <- CYA_updated |>
     distinct(RELLAKE, TOWN)

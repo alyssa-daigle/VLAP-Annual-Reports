@@ -233,7 +233,7 @@ lakemap_final <- lakemap_sqlpull_clean |>
 # Write cleaned CSV
 write.csv(
   lakemap_final,
-  file.path(INPUT_PATH, "LAKEMAP.csv"),
+  file.path(INPUT_PATH, "LAKEMAP_final.csv"),
   row.names = FALSE
 )
 

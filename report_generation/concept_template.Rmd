@@ -533,7 +533,7 @@ if (plot6_exists || plot7_exists) {
 
   cat("\\newpage\n\n")
 
-  cat("## **Plankton Community Dynamics**\n\n")
+  cat("## **Phytoplankton**\n\n")
 
   cat('::: {custom-style="Description"}\n')
   cat("Microscopic plants, or algae, form the basis of the lake’s food chain. They need sunlight and nutrients to grow and are typically found in the warmer Epilimnetic and Metalimnetic waters. The type of phytoplankton present in a lake can be used as an indicator of general lake quality and shifts in the dominant algal population over time can be an early warning to shifts in the aquatic ecosystem. Diatoms and golden-brown algae are typically found in the spring and fall, while green algae and cyanobacteria are more common in mid to late summer. An abundance or shift to cyanobacteria dominance over time may indicate excessive phosphorus or that the lake ecology is out of balance. Diatoms and golden-brown algae are typical of NH’s less productive lakes.\n")
@@ -595,6 +595,46 @@ paste0(
 ```{r annual phyto fig counter, include=FALSE}
 if (plot7_exists) fig_counter <- fig_counter + 1
 ```
+
+```{r zooplankton section, results='asis', echo=FALSE}
+
+if (plot8_exists) {
+
+  cat("\\newpage\n\n")
+
+  cat("## **Zooplankton**\n\n")
+
+  cat('::: {custom-style="Description"}\n')
+
+  cat("Zooplankton are microscopic animals that play an important role in lake food webs. They feed on phytoplankton, bacteria, and other small organisms, and serve as an important food source for fish and other aquatic animals. Changes in zooplankton community composition and relative abundance can reflect shifts in food availability, water quality, and overall lake ecosystem conditions.\n")
+
+  cat(":::\n\n")
+
+}
+
+```
+
+```{r zooplankton plot, out.width='55%'}
+if (plot8_exists) {
+  knitr::include_graphics(plot_zooplankton)
+}
+```
+
+`r if (plot8_exists) {
+  paste0(
+    "::: {custom-style=\"figure caption\"}\n",
+    "Figure ", fig_counter,
+    ". Monthly zooplankton community composition, expressed as the relative abundance of major taxonomic groups.\n",
+    "\n:::"
+  )
+} else {
+  ""
+}`
+
+```{r zooplankton fig counter, include=FALSE}
+if (plot8_exists) fig_counter <- fig_counter + 1
+```
+
 
 \newpage
 
@@ -805,37 +845,6 @@ ft_standards
 \newpage
 
 # **Supplementary Data**
-
-```{r zooplankton section, results='asis', echo=FALSE}
-
-if (plot8_exists) {
-
-  cat("## **Zooplankton Community Dynamics**\n\n")
-
-}
-```
-
-```{r zooplankton plot, out.width='55%'}
-if (plot8_exists) {
-  knitr::include_graphics(plot_zooplankton)
-}
-```
-
-`r if (plot8_exists) {
-  paste0(
-    "::: {custom-style=\"figure caption\"}\n",
-    "Figure ", fig_counter,
-    ". Monthly zooplankton community composition, expressed as the relative abundance of major taxonomic groups.\n",
-    "\n:::"
-  )
-} else {
-  ""
-}`
-
-```{r zooplankton fig counter, include=FALSE}
-if (plot8_exists) fig_counter <- fig_counter + 1
-```
-
 
 ::: {custom-style="table caption"}
 Table 5.  Individual `r params$year` water quality sampling results for `r stringr::str_to_title(lake)` – `r stringr::str_to_title(town)`. Parameter units and abbreviations: apparent color (PCU); chloride (Cl; mg/L); chlorophyll-a (Chl-a; µg/L); acid-neutralizing capacity (ANC; mg/L); pH (standard units); total phosphorus (TP; µg/L; ND = <5 µg/L); Secchi transparency (Trans.; meters), measured using a ViewScope (VS) or Non-ViewScope (NVS); conductivity (Cond; µS/cm); turbidity (Turb; NTU); and E. coli (if available; EC; counts/100 mL).
