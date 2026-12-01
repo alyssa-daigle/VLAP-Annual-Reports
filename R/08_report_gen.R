@@ -39,15 +39,21 @@ report_gen <- function() {
       unique()
 
     # ---- PUB lookup ----
-    pub_val <- LAKEMAP |>
-      filter(RELLAKE == lake, TOWN == town) |>
-      pull(PUB) |>
-      unique()
+    # Ensure PUB contains only one unique, non-missing value
+    pub_val <- unique(pub_val[!is.na(pub_val)])
 
-    pub_val <- if (length(pub_val) == 0 || is.na(pub_val)) {
-      ""
+    if (length(pub_val) > 1) {
+      stop(
+        "Multiple PUB values found for this lake: ",
+        paste(pub_val, collapse = ", ")
+      )
+    }
+
+    # Convert empty results to a single NA value
+    if (length(pub_val) == 0) {
+      pub_val <- NA
     } else {
-      as.character(pub_val[1])
+      pub_val <- pub_val[[1]]
     }
 
     # ---- output file ----
