@@ -19,10 +19,9 @@ make_pH_conduc <- function(data_plot, INPUT_PATH, OUTPUT_PATH) {
       filter(!is.na(PH_epi) | !is.na(SPCD_epi)) |>
       arrange(year)
 
-    if (nrow(df_plot) == 0 || !any(df_plot$year == 2026)) {
+    if (nrow(df_plot) == 0 || !any(df_plot$year == YEAR)) {
       next
     }
-
     all_years <- min(df_plot$year):max(df_plot$year)
 
     df_plot <- df_plot |>
