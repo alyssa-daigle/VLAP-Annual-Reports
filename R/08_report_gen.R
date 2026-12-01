@@ -8,16 +8,15 @@ report_gen <- function() {
     load_dot_env(".env")
   }
 
-  # ---- hardcoded test output path ----
-  REPORT_PATH <- "S:/WD-Watershed/Monitoring/Volunteer/VLAP/Data Reporting/VLAP-Annual-Reports/outputs/2026/report-templates"
-
   # ---- sanity checks ----
   if (!dir.exists(INPUT_PATH)) {
     stop("Input path does not exist: ", INPUT_PATH)
   }
+
   if (!dir.exists(TEMPLATE_PATH)) {
     stop("Template path does not exist: ", TEMPLATE_PATH)
   }
+
   if (!dir.exists(REPORT_PATH)) {
     dir.create(REPORT_PATH, recursive = TRUE)
   }
@@ -39,14 +38,27 @@ report_gen <- function() {
       unique()
 
     # ---- PUB lookup ----
-    # Ensure PUB contains only one unique, non-missing value
-    pub_val <- unique(pub_val[!is.na(pub_val)])
+    pub_val <- LAKEMAP |>
+      filter(STATIONID %in% stations) |>
+      pull(PUB) |>
+      unique() |>
+      na.omit()
 
     if (length(pub_val) > 1) {
       stop(
-        "Multiple PUB values found for this lake: ",
+        "Multiple PUB values found for ",
+        lake,
+        " - ",
+        town,
+        ": ",
         paste(pub_val, collapse = ", ")
       )
+    }
+
+    if (length(pub_val) == 0) {
+      pub_val <- NA_character_
+    } else {
+      pub_val <- as.character(pub_val[[1]])
     }
 
     # Convert empty results to a single NA value

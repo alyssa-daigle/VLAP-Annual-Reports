@@ -137,7 +137,12 @@ message("All plots completed.")
 # CYA tables
 # ==========================
 message("Exporting CYA tables...")
-CYA_updated <- make_CYA_table(data_long, TABLE_PATH, INPUT_PATH)
+CYA_updated <- make_CYA_table(
+  data_long = data_long,
+  TABLE_PATH = TABLE_PATH,
+  INPUT_PATH = INPUT_PATH,
+  YEAR = YEAR
+)
 message("All tables exported.")
 
 # ==========================

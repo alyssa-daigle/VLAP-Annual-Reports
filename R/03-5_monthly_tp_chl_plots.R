@@ -210,7 +210,9 @@ make_chl_tp_secchi_monthly <- function(
       OUTPUT_PATH,
       paste0(
         station_id,
-        "_chl_tp_secchi_monthly_2026.png"
+        "_chl_tp_secchi_monthly_",
+        YEAR,
+        ".png"
       )
     )
 

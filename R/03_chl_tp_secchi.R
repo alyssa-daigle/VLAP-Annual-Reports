@@ -34,9 +34,24 @@ make_chl_tp_secchi <- function(data_plot, INPUT_PATH, OUTPUT_PATH) {
       ) |>
       arrange(year)
 
-    # Skip station if no data or if YEAR is missing
-    if (nrow(df_plot) == 0 || !any(df_plot$year == YEAR)) {
-      warning("No data or missing ", YEAR, " for ", station_id, ", skipping...")
+    # Count distinct years with actual sampling data
+    n_years_data <- dplyr::n_distinct(df_plot$year[!is.na(df_plot$year)])
+
+    # Skip station if no data, missing current year, or fewer than 2 years of data
+    if (
+      nrow(df_plot) == 0 ||
+        !any(df_plot$year == YEAR) ||
+        n_years_data < 2
+    ) {
+      warning(
+        "Skipping ",
+        station_id,
+        ": insufficient data (",
+        n_years_data,
+        " year(s) of data, current year = ",
+        YEAR,
+        ")"
+      )
       next
     }
 
