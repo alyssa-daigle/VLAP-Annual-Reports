@@ -19,9 +19,25 @@ make_pH_conduc <- function(data_plot, INPUT_PATH, OUTPUT_PATH) {
       filter(!is.na(PH_epi) | !is.na(SPCD_epi)) |>
       arrange(year)
 
+    # Skip stations with no data or no data in the current reporting year
     if (nrow(df_plot) == 0 || !any(df_plot$year == YEAR)) {
       next
     }
+
+    # Skip stations with data from only one unique year
+    n_years <- dplyr::n_distinct(df_plot$year)
+
+    if (n_years < 2) {
+      message(
+        "Skipping station ",
+        station_id,
+        ": only ",
+        n_years,
+        " year of data available"
+      )
+      next
+    }
+
     all_years <- min(df_plot$year):max(df_plot$year)
 
     df_plot <- df_plot |>
