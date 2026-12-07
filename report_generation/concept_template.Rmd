@@ -79,7 +79,7 @@ Volunteer Lake Assessment Program – Individual Reports
 New Hampshire Department of Environmental Services
 :::
 ::: {custom-style="SubHeading"}
-29 Hazen Drive, Concord, New Hampshire 03301 ● [(603) 271-2658](tel:603-271-2658) ● [www.des.nh.gov](http://www.des.nh.gov)
+29 Hazen Drive, Concord, New Hampshire 03301 ● [(603) 271-2658](tel:603-271-2658) ● [des.nh.gov](http://www.des.nh.gov)
 :::
 ::: {custom-style="SubSubHeading"}
 Report number: `r params$pub`
