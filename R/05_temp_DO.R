@@ -82,14 +82,14 @@ make_temp_DO <- function(INPUT_PATH, OUTPUT_PATH) {
       geom_path(aes(color = Month), linewidth = 0.5) +
       geom_point(aes(fill = Month), size = 2.2, stroke = 0.6) +
       scale_color_manual(
-        values = scales::seq_gradient_pal("#6AAE5E", "#0B4F1A")(seq(
+        values = scales::seq_gradient_pal("#49A751", "#0B4F1A")(seq(
           0,
           1,
           length.out = n_months
         ))
       ) +
       scale_fill_manual(
-        values = scales::seq_gradient_pal("#6AAE5E", "#0B4F1A")(seq(
+        values = scales::seq_gradient_pal("#49A751", "#0B4F1A")(seq(
           0,
           1,
           length.out = n_months
@@ -131,14 +131,14 @@ make_temp_DO <- function(INPUT_PATH, OUTPUT_PATH) {
       geom_path(aes(color = Month), linewidth = 0.5) +
       geom_point(aes(fill = Month), size = 2.2, stroke = 0.6) +
       scale_color_manual(
-        values = scales::seq_gradient_pal("#5FA3D6", "#0B2E6B")(seq(
+        values = scales::seq_gradient_pal("#579AC7", "#0B2E6B")(seq(
           0,
           1,
           length.out = n_months
         ))
       ) +
       scale_fill_manual(
-        values = scales::seq_gradient_pal("#5FA3D6", "#0B2E6B")(seq(
+        values = scales::seq_gradient_pal("#579AC7", "#0B2E6B")(seq(
           0,
           1,
           length.out = n_months

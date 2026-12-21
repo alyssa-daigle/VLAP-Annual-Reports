@@ -129,11 +129,12 @@ theme_temp_DO <- function() {
 theme_plankton <- function() {
   list(
     theme(
+      text = element_text(family = "Calibri"),
       panel.grid.major.x = element_blank(),
       panel.grid.minor.x = element_blank(),
       panel.grid.major.y = element_line(color = "whitesmoke"),
       panel.grid.minor.y = element_blank(),
-      plot.margin = margin(t = 10, r = 4, b = 10, l = 10),
+      plot.margin = margin(t = 10, r = 4, b = 15, l = 10),
       plot.title = element_text(
         hjust = 0.5,
         #vjust = -2.0,
@@ -143,10 +144,22 @@ theme_plankton <- function() {
         family = "Calibri"
       ),
       panel.border = element_rect(size = 1),
-      axis.title.x = element_text(size = 12, face = "bold", family = "Calibri"),
+      axis.title.x = element_text(
+        size = 12,
+        face = "bold",
+        family = "Calibri",
+        margin = margin(t = 15)
+      ),
       axis.title.y = element_text(size = 14, face = "bold", family = "Calibri"),
-      axis.text.y = element_text(size = 10, family = "Calibri"),
-      axis.text.x = element_text(size = 10, family = "Calibri"),
+      axis.text.y = element_text(size = 10, family = "Calibri", face = "bold"),
+      axis.text.x = element_text(
+        size = 10,
+        family = "Calibri",
+        face = "bold",
+        angle = 45,
+        hjust = 1,
+        vjust = 1
+      ),
       axis.ticks.y = element_blank()
     )
   )
@@ -155,6 +168,7 @@ theme_plankton <- function() {
 theme_plankton_legend <- function() {
   list(
     theme(
+      text = element_text(family = "Calibri"),
       legend.text = element_text(size = 10, family = "Calibri"),
       legend.key.size = unit(0.5, "cm"),
       legend.margin = margin(t = 1, r = 10, b = 1, l = 1)

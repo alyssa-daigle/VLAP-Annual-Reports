@@ -317,7 +317,7 @@ if (plot1_exists) {
   cat("## **Temperature and Dissolved Oxygen**\n\n")
 
   cat('::: {custom-style="Description"}\n')
-  cat("A temperature and dissolved oxygen (DO) profile shows oxygen and temperature levels from the lake surface to bottom. DO supports aquatic life and provides a measure of ecosystem health. NH lakes typically mix in spring and fall. After ice-out, warming surface water begins spring turnover; in summer, warm surface water is separated from cold bottom water by the epilimnion, metalimnion, and hypolimnion, which mix only weakly. The profile and graph show these layers.\n")
+  cat("A temperature and dissolved oxygen (DO) profile shows oxygen and temperature levels from the lake surface to bottom. DO supports aquatic life and provides a measure of ecosystem health. New Hampshire lakes typically mix in spring and fall. After ice-out, warming surface water begins spring turnover; in summer, warm surface water is separated from cold bottom water by the epilimnion, metalimnion, and hypolimnion, which mix only weakly. The profile and graph show these layers.\n")
   cat(":::\n\n")
 
   cat('::: {custom-style="Description"}\n')
@@ -357,15 +357,17 @@ if (plot1_exists) fig_counter <- fig_counter + 1
 
 \newpage
 
-## **Chlorophyll-a, Total Phosphorus, and Secchi Disk Transparency**
+## **Chlorophyll-a, Total Phosphorus and Secchi Disk Transparency**
 
 ::: {custom-style="Description"}
-Chlorophyll-a is a photosynthetic pigment found in algae and plants and is used to estimate algal growth. Elevated chlorophyll-a levels often result from excess phosphorus, the nutrient that limits algal growth in freshwater. Transparency measures water clarity and is affected by algae, color, and particulate matter.
+Chlorophyll-a is a photosynthetic pigment found in algae and plants and is used to estimate algal growth. Elevated chlorophyll-a levels often result from excess phosphorus, the nutrient that limits algal growth in freshwater. Transparency measures water clarity and is affected by algae, color and particulate matter.
 :::
 
-* **Chlorophyll-a (Chlor-a):**
-* **Total Phosphorus (Total P):**
-* **Transparency (Trans.):**
+**Chlorophyll-a (Chlor-a):**
+
+**Total Phosphorus (Total P):**
+
+**Transparency (Trans.):**
 
 
 ```{r monthly chla, tp, trans plot, out.width = '45%'}
@@ -451,11 +453,12 @@ if (plot3_exists) fig_counter <- fig_counter + 1
 ## **Conductivity and pH**
 
 ::: {custom-style="Description"}
-Conductivity measures water’s ability to carry an electrical current and increases with dissolved ions and minerals. NH lakes naturally have low conductivity and chloride because seawater chloride occurs less in freshwater and the state’s soft waters contain few minerals. Elevated values may indicate road salt, septic systems, wastewater treatment, or agricultural runoff. pH measures acidity of the lake water. NH lakes are typically slightly acidic because of acid rain and granite bedrock with few acid-neutralizing minerals. pH affects fish and other aquatic life’s survival and reproduction.
+Conductivity measures water’s ability to carry an electrical current and increases with dissolved ions and minerals. New Hampshire lakes naturally have low conductivity and chloride because seawater chloride occurs less in freshwater and the state’s soft waters contain few minerals. Elevated values may indicate road salt, septic systems, wastewater treatment, or agricultural runoff. pH measures acidity of the lake water. New Hampshire lakes are typically slightly acidic because of acid rain and granite bedrock with few acid-neutralizing minerals. pH affects fish and other aquatic life’s survival and reproduction.
 :::
 
-* **Conductivity (Cond.)/Chloride:**
-* **pH:**
+**Conductivity (Cond.)/Chloride:**
+
+**pH:**
 
 
 ```{r monthly pH cond plot, out.width = '45%'}
@@ -536,7 +539,7 @@ if (plot6_exists || plot7_exists) {
   cat("## **Phytoplankton**\n\n")
 
   cat('::: {custom-style="Description"}\n')
-  cat("Microscopic plants, or algae, form the basis of the lake’s food chain. They need sunlight and nutrients to grow and are typically found in the warmer Epilimnetic and Metalimnetic waters. The type of phytoplankton present in a lake can be used as an indicator of general lake quality and shifts in the dominant algal population over time can be an early warning to shifts in the aquatic ecosystem. Diatoms and golden-brown algae are typically found in the spring and fall, while green algae and cyanobacteria are more common in mid to late summer. An abundance or shift to cyanobacteria dominance over time may indicate excessive phosphorus or that the lake ecology is out of balance. Diatoms and golden-brown algae are typical of NH’s less productive lakes.\n")
+  cat("Microscopic plants, or algae, form the basis of the lake’s food chain. They need sunlight and nutrients to grow and are typically found in the warmer Epilimnetic and Metalimnetic waters. The type of phytoplankton present in a lake can be used as an indicator of general lake quality and shifts in the dominant algal population over time can be an early warning to shifts in the aquatic ecosystem. Diatoms and golden-brown algae are typically found in the spring and fall, while green algae and cyanobacteria are more common in mid to late summer. An abundance or shift to cyanobacteria dominance over time may indicate excessive phosphorus or that the lake ecology is out of balance. Diatoms and golden-brown algae are typical of New Hampshire’s less productive lakes.\n")
   cat(":::\n\n")
 
 }
@@ -550,19 +553,17 @@ if (plot6_exists) {
 
 `r if (plot6_exists) {
 
-paste0(
-"::: {custom-style=\"figure caption\"}\n",
-
-"Figure ", fig_counter,
-". ", params$year,
-" phytoplankton community composition over time, expressed as the relative abundance of major taxonomic groups per month. Note that groups with less than 3% abundance are grouped into Other.",
-
-"\n:::"
-)
+  paste0(
+    "::: {custom-style=\"figure caption\"}\n",
+    "Figure ", fig_counter,
+    ". ", params$year,
+    " phytoplankton community composition over time, expressed as the relative abundance of major taxonomic groups per month. Note that groups with less than 3% abundance are grouped into \"Other.\"\n",
+    ":::"
+  )
 
 } else {
 
-""
+  ""
 }`
 
 ```{r monthly phytoplankton fig counter, include=FALSE}
@@ -582,7 +583,7 @@ paste0(
 "::: {custom-style=\"figure caption\"}\n",
 
 "Figure ", fig_counter,
-". Phytoplankton community composition over time, expressed as the average relative abundance of major taxonomic groups per year. Note that groups with less than 3% abundance are grouped into Other.",
+". Phytoplankton community composition over time, expressed as the average relative abundance of major taxonomic groups per year. Note that groups with less than 3% abundance are grouped into \"Other.\"",
 
 "\n:::"
 )
@@ -749,9 +750,11 @@ if (length(cya_file) == 1) {
 
 ## **Other Observations:**
 
-* **Color:**
-* **Turbidity (Turb.):**
-* **E. coli:**
+**Color:**
+
+**Turbidity (Turb.):**
+
+**E. coli:**
 
 \newpage
 
@@ -761,11 +764,11 @@ if (length(cya_file) == 1) {
 Table 3. New Hampshire Median Lake Water Quality Values. Median values generated from historic lake monitoring data.
 :::
 
-``` {r NH median values, echo = FALSE, warning = FALSE}
+``` {r New Hampshire median values, echo = FALSE, warning = FALSE}
 accent1_60 <- "#DCE6F1"
 accent1_80 <- "#C6D9F1"  # darker header
 
-# --- NH Median Lake Water Quality Values ---
+# --- New Hampshire Median Lake Water Quality Values ---
 median_values <- data.frame(
   Parameter = c("Alkalinity", "Chlorophyll-a", "Chloride", "Conductivity", 
                 "Total Phosphorus", "Transparency", "pH"),
@@ -804,8 +807,8 @@ ft_median
 Table 4. New Hampshire Water Quality Standards. Numeric criteria for specific parameters. Water quality violation occurs if thresholds are exceeded.
 :::
 
-``` {r NH water quality standards}
-# --- NH Water Quality Standards ---
+``` {r New Hampshire water quality standards}
+# --- New Hampshire Water Quality Standards ---
 accent1_60 <- "#DCE6F1"
 accent1_80 <- "#C6D9F1"  # darker header
 
@@ -847,7 +850,7 @@ ft_standards
 # **Supplementary Data**
 
 ::: {custom-style="table caption"}
-Table 5.  Individual `r params$year` water quality sampling results for `r stringr::str_to_title(lake)` – `r stringr::str_to_title(town)`. Parameter units and abbreviations: apparent color (PCU); chloride (Cl; mg/L); chlorophyll-a (Chl-a; µg/L); acid-neutralizing capacity (ANC; mg/L); pH (standard units); total phosphorus (TP; µg/L; ND = <5 µg/L); Secchi transparency (Trans.; meters), measured using a ViewScope (VS) or Non-ViewScope (NVS); conductivity (Cond; µS/cm); turbidity (Turb; NTU); and E. coli (if available; EC; counts/100 mL).
+Table 5.  Individual `r params$year` water quality sampling results for `r stringr::str_to_title(lake)` – `r stringr::str_to_title(town)`.
 :::
 
 
@@ -964,3 +967,28 @@ for (j in seq_len(ncol(points_data))) {
 
 ft_points
 ```
+
+::: {custom-style="Notes"}
+
+**Parameter units and abbreviations:**
+
+- Depth (meters).
+- Apparent color (PCU).
+- Chloride (Cl; mg/L).
+- Chlorophyll-a (Chl-a; µg/L).
+- Acid-neutralizing capacity (ANC; mg/L).
+- pH (standard units).
+- Total phosphorus (TP; µg/L; ND = <5 µg/L).
+- Secchi transparency (Trans.; meters), measured using a ViewScope (VS) or Non-ViewScope (NVS).
+- Conductivity (Cond; µS/cm).
+- Turbidity (Turb; NTU).
+- *E. coli* (if available; EC; counts/100 mL).
+
+**Depth zone abbreviations:**
+
+- Comp = Composite.
+- Epi = Epilimnion.
+- Meta = Metalimnion.
+- Hypo = Hypolimnion.
+
+:::

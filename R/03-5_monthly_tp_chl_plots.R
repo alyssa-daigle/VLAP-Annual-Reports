@@ -50,6 +50,19 @@ make_chl_tp_secchi_monthly <- function(
     )
 
     # -----------------------------------------------------
+    # Determine which Secchi analytical method to use
+    # -----------------------------------------------------
+
+    secchi_method <- if (
+      startsWith(station_id, "SUNSUN") |
+        startsWith(station_id, "NUBNELD")
+    ) {
+      "SECCHI-SCOPE"
+    } else {
+      "SECCHI"
+    }
+
+    # -----------------------------------------------------
     # Get raw current year data for this station
     # -----------------------------------------------------
 
@@ -63,7 +76,7 @@ make_chl_tp_secchi_monthly <- function(
             "PHOSPHORUS AS P"
           ) |
           (WSHEDPARMNAME == "SECCHI DISK TRANSPARENCY" &
-            ANALYTICALMETHOD == "SECCHI-SCOPE")),
+            ANALYTICALMETHOD == secchi_method)),
         !is.na(NUMRESULT)
       ) |>
       mutate(
@@ -76,7 +89,6 @@ make_chl_tp_secchi_monthly <- function(
           )
         }
       )
-
     # -----------------------------------------------------
     # Identify which variable each observation represents
     # -----------------------------------------------------
