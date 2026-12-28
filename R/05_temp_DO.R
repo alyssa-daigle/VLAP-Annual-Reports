@@ -4,10 +4,10 @@ make_temp_DO <- function(INPUT_PATH, OUTPUT_PATH) {
   # -----------------------------
   do_file <- file.path(
     INPUT_PATH,
-    paste0("master-DO-", YEAR, ".xlsm")
+    paste0("vlap-profiles-", YEAR, ".csv")
   )
 
-  data <- read_excel(do_file)
+  data <- read.csv(do_file)
 
   # -----------------------------
   # Output directory
@@ -19,12 +19,62 @@ make_temp_DO <- function(INPUT_PATH, OUTPUT_PATH) {
   # -----------------------------
   # Clean and prepare
   # -----------------------------
-  temp_do <- data |>
-    select(Depth, Date, Station, DO, Temp...11) |>
-    rename(Temp = `Temp...11`) |>
+  data_wide <- data %>%
+    filter(ACTTYPE != "QUALITY CONTROL FIELD DUPLICATE MSR/OBS") |>
+    select(
+      ACTIVITYID,
+      STATIONID,
+      STARTDATE,
+      DEPTH,
+      WSHEDPARMNAME,
+      NUMRESULT
+    ) %>%
     mutate(
-      Date = as.Date(Date),
-      Month = factor(format(Date, "%B"), levels = month.name, ordered = TRUE)
+      WSHEDPARMNAME = recode(
+        WSHEDPARMNAME,
+        "TEMPERATURE WATER" = "TEMP_WATER",
+        "DISSOLVED OXYGEN" = "DISSOLVED_OXYGEN",
+        "DISSOLVED OXYGEN SATURATION" = "DO_SATURATION"
+      )
+    ) %>%
+    pivot_wider(
+      id_cols = c(ACTIVITYID, STATIONID, STARTDATE, DEPTH),
+      names_from = WSHEDPARMNAME,
+      values_from = NUMRESULT,
+      values_fn = ~ {
+        vals <- unique(.x)
+        if (length(vals) == 1) vals else NA_real_
+      }
+    ) %>%
+    rename(DATE = STARTDATE) %>%
+    select(
+      ACTIVITYID,
+      STATIONID,
+      DATE,
+      DEPTH,
+      TEMP_WATER,
+      DISSOLVED_OXYGEN,
+      DO_SATURATION
+    )
+
+  # -----------------------------
+  # Prepare temperature and DO data
+  # -----------------------------
+  temp_do <- data_wide |>
+    transmute(
+      ACTIVITYID,
+      Station = STATIONID,
+      Date = as.Date(DATE, format = "%d-%b-%y"),
+      Depth = as.numeric(DEPTH),
+      Temp = as.numeric(TEMP_WATER),
+      DO = as.numeric(DISSOLVED_OXYGEN)
+    ) |>
+    mutate(
+      Month = factor(
+        format(Date, "%B"),
+        levels = month.name,
+        ordered = TRUE
+      )
     ) |>
     filter(!is.na(Station)) |>
     filter(Month %in% c("May", "June", "July", "August", "September"))
@@ -36,7 +86,9 @@ make_temp_DO <- function(INPUT_PATH, OUTPUT_PATH) {
 
     temp_do_stn <- temp_do |> filter(Station == stn)
 
+    # -----------------------------
     # Average duplicate profiles
+    # -----------------------------
     temp_do_avg <- temp_do_stn |>
       group_by(Date, Depth) |>
       summarise(
