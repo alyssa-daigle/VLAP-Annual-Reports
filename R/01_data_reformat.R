@@ -1,5 +1,5 @@
 data_reformat <- function(INPUT_PATH) {
-  # load the SQL pull data, update annually
+  # Load the SQL pull data, update annually
   data <- read.csv(file.path(
     INPUT_PATH,
     paste0("VLAP_alldata", YEAR, ".csv")
@@ -7,7 +7,7 @@ data_reformat <- function(INPUT_PATH) {
 
   ## DEFINING OBJECTS ----------------------------------------------------------
 
-  # define the parameters relevant for VLAP
+  # Define the parameters relevant for VLAP
   params_keep <- c(
     "ALKALINITY, CARBONATE AS CACO3",
     "ALKALINITY, TOTAL",
@@ -20,10 +20,11 @@ data_reformat <- function(INPUT_PATH) {
     "PHOSPHORUS AS P",
     "SECCHI DISK TRANSPARENCY",
     "SPECIFIC CONDUCTANCE",
+    "CONDUCTIVITY",
     "TURBIDITY"
   )
 
-  # stations where CHL is composite but all other params are epi
+  # Stations where CHL is composite but all other parameters are epi
   epi_override_stations <- c(
     "SUNSUN010",
     "SUNSUN020",
@@ -38,7 +39,7 @@ data_reformat <- function(INPUT_PATH) {
     "SUNSUN110"
   )
 
-  # map lakes with old station IDs to standardized IDs and names
+  # Map lakes with old station IDs to standardized IDs and names
   station_map <- list(
     STATIONID = c(
       "ROCHLSVLAPD",
@@ -110,13 +111,21 @@ data_reformat <- function(INPUT_PATH) {
 
   lake_depths <- c("EPILIMNION", "METALIMNION", "HYPOLIMNION", "COMPOSITE")
 
-  ## DATA CLEANING ----------------------------------------------------------
+  ## DATA CLEANING -------------------------------------------------------------
 
+  # Remove invalid records, non-final results, and PROFILE activities
   data <- data |>
-    filter(VALID != "N", RESULTSTATUS == "FINAL")
+    dplyr::filter(
+      VALID != "N",
+      RESULTSTATUS == "FINAL",
+      !stringr::str_detect(
+        ACTIVITYID,
+        regex("^PROFILE", ignore_case = TRUE)
+      )
+    )
 
   data_long <- data |>
-    select(
+    dplyr::select(
       STATIONID,
       STATNAME,
       TOWN,
@@ -136,21 +145,25 @@ data_reformat <- function(INPUT_PATH) {
       ACTCMTS,
       RESULTCMT
     ) |>
-    filter(
+    dplyr::filter(
       WSHEDPARMNAME %in% params_keep,
-      !str_detect(STATIONID, "-GEN")
+      !stringr::str_detect(STATIONID, "-GEN")
     ) |>
-    mutate(
-      # standardize station IDs and names
+    dplyr::mutate(
+      # Standardize station IDs and names
       idx = match(STATIONID, station_map$STATIONID),
-      STATIONID = ifelse(!is.na(idx), station_map$new_id[idx], STATIONID),
+      STATIONID = ifelse(
+        !is.na(idx),
+        station_map$new_id[idx],
+        STATIONID
+      ),
       STATNAM = ifelse(
         !is.na(idx),
         station_map$statname[idx],
-        str_trim(toupper(STATNAME))
+        stringr::str_trim(toupper(STATNAME))
       ),
 
-      # clean depth zones
+      # Clean depth zones
       DEPTHZONE = na_if(trimws(DEPTHZONE), ""),
       DEPTHZONE = case_when(
         DEPTHZONE == "UPPER" ~ "EPILIMNION",
@@ -158,16 +171,15 @@ data_reformat <- function(INPUT_PATH) {
         TRUE ~ DEPTHZONE
       ),
 
-      # ---- KEZSUTD CHL COMPOSITE FIX ---------------------------------------
+      # KEZSUTD CHL composite fix
       DEPTHZONE = case_when(
         STATIONID == "KEZSUTD" &
           WSHEDPARMNAME == "CHLOROPHYLL A, UNCORRECTED FOR PHEOPHYTIN" &
           is.na(DEPTHZONE) ~ "COMPOSITE",
         TRUE ~ DEPTHZONE
       ),
-      # -----------------------------------------------------------------------
 
-      # ---- SUNSUN OVERRIDE LOGIC ------------------------------------------
+      # SUNSUN override logic
       DEPTHZONE = case_when(
         STATIONID %in%
           epi_override_stations &
@@ -181,9 +193,8 @@ data_reformat <- function(INPUT_PATH) {
 
         TRUE ~ DEPTHZONE
       ),
-      # --------------------------------------------------------------------
 
-      # assign param_depth
+      # Assign param_depth
       param_depth = case_when(
         # Chlorophyll
         WSHEDPARMNAME == "CHLOROPHYLL A, UNCORRECTED FOR PHEOPHYTIN" &
@@ -198,53 +209,72 @@ data_reformat <- function(INPUT_PATH) {
         # Secchi
         WSHEDPARMNAME == "SECCHI DISK TRANSPARENCY" &
           ANALYTICALMETHOD == "SECCHI-SCOPE" ~ "SECCHI",
+
         WSHEDPARMNAME == "SECCHI DISK TRANSPARENCY" &
           ANALYTICALMETHOD != "SECCHI-SCOPE" ~ "SECCHI_NVS",
 
         # Depth-resolved lake parameters
-        WSHEDPARMNAME == "SPECIFIC CONDUCTANCE" &
-          DEPTHZONE %in% names(depth_params$SPCD) ~ depth_params$SPCD[
-          DEPTHZONE
-        ],
+        WSHEDPARMNAME %in%
+          c(
+            "SPECIFIC CONDUCTANCE",
+            "CONDUCTIVITY"
+          ) &
+          DEPTHZONE %in% names(depth_params$SPCD) ~
+          depth_params$SPCD[DEPTHZONE],
+
         WSHEDPARMNAME == "PH" &
-          DEPTHZONE %in% names(depth_params$PH) ~ depth_params$PH[DEPTHZONE],
+          DEPTHZONE %in% names(depth_params$PH) ~
+          depth_params$PH[DEPTHZONE],
+
         WSHEDPARMNAME == "PHOSPHORUS AS P" &
-          DEPTHZONE %in% names(depth_params$TP) ~ depth_params$TP[DEPTHZONE],
+          DEPTHZONE %in% names(depth_params$TP) ~
+          depth_params$TP[DEPTHZONE],
+
         WSHEDPARMNAME == "APPARENT COLOR" &
-          DEPTHZONE %in% names(depth_params$color) ~ depth_params$color[
-          DEPTHZONE
-        ],
+          DEPTHZONE %in% names(depth_params$color) ~
+          depth_params$color[DEPTHZONE],
+
         WSHEDPARMNAME == "TURBIDITY" &
-          DEPTHZONE %in% names(depth_params$turb) ~ depth_params$turb[
-          DEPTHZONE
-        ],
+          DEPTHZONE %in% names(depth_params$turb) ~
+          depth_params$turb[DEPTHZONE],
+
         WSHEDPARMNAME == "CHLORIDE" &
-          DEPTHZONE %in% names(depth_params$chloride) ~ depth_params$chloride[
-          DEPTHZONE
-        ],
+          DEPTHZONE %in% names(depth_params$chloride) ~
+          depth_params$chloride[DEPTHZONE],
 
         # Tributaries
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
-          WSHEDPARMNAME == "SPECIFIC CONDUCTANCE" ~ "SPCD_trib",
+          WSHEDPARMNAME %in%
+            c(
+              "SPECIFIC CONDUCTANCE",
+              "CONDUCTIVITY"
+            ) ~ "SPCD_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "PH" ~ "PH_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "PHOSPHORUS AS P" ~ "TP_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "APPARENT COLOR" ~ "color_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "TURBIDITY" ~ "turb_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "CHLORIDE" ~ "chloride_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME == "ESCHERICHIA COLI" ~ "ecoli_trib",
+
         (is.na(DEPTHZONE) | !(DEPTHZONE %in% lake_depths)) &
           !grepl("DEEP", STATNAME, ignore.case = TRUE) &
           WSHEDPARMNAME %in%
@@ -257,18 +287,35 @@ data_reformat <- function(INPUT_PATH) {
         TRUE ~ NA_character_
       ),
 
-      # numeric handling (unchanged)
+      # Numeric handling
       NUMRESULT = case_when(
         param_depth %in%
-          c("TP_epi", "TP_meta", "TP_hypo", "TP_trib") &
-          (QUALIFIER == "<" | TEXTRESULT == "ND" | NUMRESULT < 0.005) ~ 0.0025,
-        QUALIFIER == "<" & !is.na(DETLIM) & NUMRESULT <= DETLIM ~ DETLIM / 2,
-        QUALIFIER == "<" & is.na(DETLIM) ~ NUMRESULT / 2,
+          c(
+            "TP_epi",
+            "TP_meta",
+            "TP_hypo",
+            "TP_trib"
+          ) &
+          (QUALIFIER == "<" | TEXTRESULT == "ND" | NUMRESULT < 0.005) ~
+          0.0025,
+
+        QUALIFIER == "<" & !is.na(DETLIM) & NUMRESULT <= DETLIM ~
+          DETLIM / 2,
+
+        QUALIFIER == "<" & is.na(DETLIM) ~
+          NUMRESULT / 2,
+
         TRUE ~ NUMRESULT
       ),
 
       NUMRESULT = if_else(
-        param_depth %in% c("TP_epi", "TP_meta", "TP_hypo", "TP_trib"),
+        param_depth %in%
+          c(
+            "TP_epi",
+            "TP_meta",
+            "TP_hypo",
+            "TP_trib"
+          ),
         NUMRESULT * 1000,
         NUMRESULT
       ),
@@ -277,28 +324,28 @@ data_reformat <- function(INPUT_PATH) {
       year = lubridate::year(STARTDATE)
     ) |>
     # Drop Sunapee samples where they sampled "1m off the bottom"
-    filter(
-      !(str_detect(STATIONID, "SUNSUN") &
-        str_detect(STATNAM, "DEEP") &
+    dplyr::filter(
+      !(stringr::str_detect(STATIONID, "SUNSUN") &
+        stringr::str_detect(STATNAM, "DEEP") &
         WSHEDPARMNAME == "PHOSPHORUS AS P" &
         is.na(DEPTHZONE))
     )
 
-  ## REPORTING PERIOD -----------------------------------------------------------
+  ## REPORTING PERIOD ----------------------------------------------------------
 
   report_start <- as.Date(paste0(YEAR, "-05-01"))
   report_end <- as.Date(paste0(YEAR, "-10-01"))
 
   # Keep all records for lakes that have data in the current YEAR
   lake_years <- data_long |>
-    filter(
+    dplyr::filter(
       STARTDATE >= report_start,
       STARTDATE < report_end
     ) |>
-    distinct(RELLAKE)
+    dplyr::distinct(RELLAKE)
 
   data_long <- data_long |>
-    semi_join(lake_years, by = "RELLAKE")
+    dplyr::semi_join(lake_years, by = "RELLAKE")
 
   ## CURRENT YEAR MONTHLY DATA -------------------------------------------------
 
@@ -339,15 +386,13 @@ data_reformat <- function(INPUT_PATH) {
       RESULTCMT
     )
 
-  ## CURRENT YEAR INDIVIDUAL DATA POINTS -----------------------------------
+  ## CURRENT YEAR INDIVIDUAL DATA POINTS --------------------------------------
 
   data_current_year_points <- data_long |>
     dplyr::filter(
       STARTDATE >= report_start,
       STARTDATE < report_end
     ) |>
-
-    # Keep individual sample information
     dplyr::select(
       STATIONID,
       STATNAM,
@@ -360,8 +405,6 @@ data_reformat <- function(INPUT_PATH) {
       param_depth,
       NUMRESULT
     ) |>
-
-    # Assign display names to parameters
     dplyr::mutate(
       parameter = dplyr::case_when(
         stringr::str_detect(param_depth, "^color_") ~ "Color",
@@ -387,11 +430,7 @@ data_reformat <- function(INPUT_PATH) {
         .default = DEPTHZONE
       )
     ) |>
-
-    # Remove parameters without an assigned display name
     dplyr::filter(!is.na(parameter)) |>
-
-    # Reshape so each parameter has its own column
     tidyr::pivot_wider(
       id_cols = c(
         STATIONID,
@@ -406,8 +445,6 @@ data_reformat <- function(INPUT_PATH) {
       names_from = parameter,
       values_from = NUMRESULT
     ) |>
-
-    # Arrange columns in the desired order
     dplyr::select(
       STATIONID,
       STATNAM,
@@ -427,8 +464,6 @@ data_reformat <- function(INPUT_PATH) {
       Turb,
       dplyr::everything()
     ) |>
-
-    # Rename columns for final presentation
     dplyr::rename(
       `Station ID` = STATIONID,
       `Station Name` = STATNAM,
@@ -437,8 +472,6 @@ data_reformat <- function(INPUT_PATH) {
       Date = STARTDATE,
       `Activity ID` = ACTIVITYID
     ) |>
-
-    # Sort stations and depth zones
     dplyr::mutate(
       station_order = dplyr::if_else(
         stringr::str_detect(
@@ -457,7 +490,6 @@ data_reformat <- function(INPUT_PATH) {
         TRUE ~ 5L
       )
     ) |>
-
     dplyr::arrange(
       station_order,
       `Station ID`,
@@ -465,11 +497,9 @@ data_reformat <- function(INPUT_PATH) {
       Date,
       Depth
     ) |>
-
-    # Remove sorting columns
     dplyr::select(-station_order, -zone_order)
 
-  ## STANDARDIZE LAKE AND TOWN ASSIGNMENTS -------------------------------
+  ## STANDARDIZE LAKE AND TOWN ASSIGNMENTS -------------------------------------
 
   # Read station-to-lake mapping
   LAKEMAP <- read.csv(
@@ -533,7 +563,7 @@ data_reformat <- function(INPUT_PATH) {
     ) |>
     dplyr::select(-STN_PREFIX, -DOM_TOWN)
 
-  ## WIDE FORMAT ----------------------------------------------------------
+  ## WIDE FORMAT ---------------------------------------------------------------
 
   data_wide <- data_long |>
     dplyr::select(
@@ -546,7 +576,14 @@ data_reformat <- function(INPUT_PATH) {
       NUMRESULT,
       DEPTHZONE
     ) |>
-    dplyr::filter(!is.na(param_depth)) |>
+    dplyr::filter(
+      !is.na(param_depth),
+
+      # SUNSUN stations: only retain composite chlorophyll
+      !(stringr::str_starts(STATIONID, "SUNSUN") &
+        param_depth == "CHL_comp" &
+        DEPTHZONE != "COMPOSITE")
+    ) |>
     dplyr::group_by(
       RELLAKE,
       STATIONID,
@@ -560,7 +597,13 @@ data_reformat <- function(INPUT_PATH) {
       .groups = "drop"
     ) |>
     tidyr::pivot_wider(
-      id_cols = c(RELLAKE, STATIONID, TOWN, STATNAM, STARTDATE),
+      id_cols = c(
+        RELLAKE,
+        STATIONID,
+        TOWN,
+        STATNAM,
+        STARTDATE
+      ),
       names_from = param_depth,
       values_from = NUMRESULT
     ) |>
@@ -576,23 +619,46 @@ data_reformat <- function(INPUT_PATH) {
           STARTDATE < report_end)
     )
 
-  ## ANNUAL MEDIANS ----------------------------------------------------------
+  ## ANNUAL MEDIANS ------------------------------------------------------------
 
   data_year_median <- data_wide |>
     tidyr::pivot_longer(
-      cols = -c(RELLAKE, STATIONID, TOWN, STATNAM, STARTDATE, year),
+      cols = -c(
+        RELLAKE,
+        STATIONID,
+        TOWN,
+        STATNAM,
+        STARTDATE,
+        year
+      ),
       names_to = "parameter",
       values_to = "value"
     ) |>
-    dplyr::group_by(RELLAKE, STATIONID, TOWN, STATNAM, year, parameter) |>
-    dplyr::summarise(value = median(value, na.rm = TRUE), .groups = "drop") |>
+    dplyr::group_by(
+      RELLAKE,
+      STATIONID,
+      TOWN,
+      STATNAM,
+      year,
+      parameter
+    ) |>
+    dplyr::summarise(
+      value = median(value, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
     tidyr::pivot_wider(
-      id_cols = c(RELLAKE, STATIONID, TOWN, STATNAM, year),
+      id_cols = c(
+        RELLAKE,
+        STATIONID,
+        TOWN,
+        STATNAM,
+        year
+      ),
       names_from = parameter,
       values_from = value
     )
 
-  ## PLOTTING FILTER ----------------------------------------------------------
+  ## PLOTTING FILTER -----------------------------------------------------------
 
   lake_start_years <- tibble::tibble(
     STATIONID = c(
@@ -612,9 +678,7 @@ data_reformat <- function(INPUT_PATH) {
     dplyr::left_join(lake_start_years, by = "STATIONID") |>
     dplyr::filter(is.na(start_year) | year >= start_year)
 
-  ## RETURN ----------------------------------------------------------
-
-  ## RETURN ----------------------------------------------------------
+  ## RETURN --------------------------------------------------------------------
 
   return(list(
     data_long = data_long,
