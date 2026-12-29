@@ -8,13 +8,6 @@ report_gen <- function() {
     load_dot_env(".env")
   }
 
-  # ---- TEMPORARY LOCAL OUTPUT PATH ----
-  # Original shared network output path (temporarily disabled):
-  # REPORT_PATH <- "YOUR_ORIGINAL_SHARED_NETWORK_PATH"
-
-  # Temporary local Desktop output path:
-  REPORT_PATH <- "C:/Users/alyssa.n.daigle/Desktop/vlap report templates"
-
   # ---- sanity checks ----
   if (!dir.exists(INPUT_PATH)) {
     stop("Input path does not exist: ", INPUT_PATH)
