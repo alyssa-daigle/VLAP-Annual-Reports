@@ -872,16 +872,22 @@ points_data <- data_current_year_points |>
     `Station Name` = stringr::str_remove(`Station Name`, "^.*-")
   )
 
-# Replace empty cells with "No Value"
+# Replace empty cells, NA, and NULL with "No Value"
 points_data <- points_data |>
   dplyr::mutate(
     dplyr::across(
       everything(),
-      ~ dplyr::if_else(
-        is.na(.x) | as.character(.x) == "",
-        "No Value",
-        as.character(.x)
-      )
+      ~ {
+        x <- as.character(.x)
+
+        dplyr::if_else(
+          is.na(x) |
+            stringr::str_trim(x) == "" |
+            stringr::str_to_upper(stringr::str_trim(x)) == "NULL",
+          "No Value",
+          x
+        )
+      }
     )
   )
 
