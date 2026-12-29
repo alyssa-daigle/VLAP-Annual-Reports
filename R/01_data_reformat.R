@@ -329,6 +329,22 @@ data_reformat <- function(INPUT_PATH) {
         stringr::str_detect(STATNAM, "DEEP") &
         WSHEDPARMNAME == "PHOSPHORUS AS P" &
         is.na(DEPTHZONE))
+    ) |>
+    # Average duplicates when station, date, depth, and param_depth match
+    dplyr::group_by(
+      STARTDATE,
+      STATIONID,
+      DEPTH,
+      param_depth
+    ) |>
+    dplyr::summarise(
+      NUMRESULT = if (all(is.na(NUMRESULT))) {
+        NA_real_
+      } else {
+        mean(NUMRESULT, na.rm = TRUE)
+      },
+      dplyr::across(-NUMRESULT, dplyr::first),
+      .groups = "drop"
     )
 
   ## REPORTING PERIOD ----------------------------------------------------------
@@ -571,7 +587,9 @@ data_reformat <- function(INPUT_PATH) {
       STATIONID,
       TOWN,
       STATNAM,
+      ACTIVITYID,
       STARTDATE,
+      DEPTH,
       param_depth,
       NUMRESULT,
       DEPTHZONE
@@ -584,25 +602,15 @@ data_reformat <- function(INPUT_PATH) {
         param_depth == "CHL_comp" &
         DEPTHZONE != "COMPOSITE")
     ) |>
-    dplyr::group_by(
-      RELLAKE,
-      STATIONID,
-      TOWN,
-      STATNAM,
-      STARTDATE,
-      param_depth
-    ) |>
-    dplyr::summarise(
-      NUMRESULT = mean(NUMRESULT, na.rm = TRUE),
-      .groups = "drop"
-    ) |>
     tidyr::pivot_wider(
       id_cols = c(
         RELLAKE,
         STATIONID,
         TOWN,
         STATNAM,
-        STARTDATE
+        ACTIVITYID,
+        STARTDATE,
+        DEPTH
       ),
       names_from = param_depth,
       values_from = NUMRESULT
@@ -628,7 +636,9 @@ data_reformat <- function(INPUT_PATH) {
         STATIONID,
         TOWN,
         STATNAM,
+        ACTIVITYID,
         STARTDATE,
+        DEPTH,
         year
       ),
       names_to = "parameter",
