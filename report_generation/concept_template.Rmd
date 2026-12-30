@@ -314,7 +314,7 @@ if (plot1_exists) {
 
   cat("\\newpage\n\n")
 
-  cat("## **Temperature and Dissolved Oxygen**\n\n")
+  cat("## **Temperature and dissolved oxygen**\n\n")
 
   cat('::: {custom-style="Description"}\n')
   cat("A temperature and dissolved oxygen (DO) profile shows oxygen and temperature levels from the lake surface to bottom. DO supports aquatic life and provides a measure of ecosystem health. New Hampshire lakes typically mix in spring and fall. After ice-out, warming surface water begins spring turnover; in summer, warm surface water is separated from cold bottom water by the epilimnion, metalimnion, and hypolimnion, which mix only weakly. The profile and graph show these layers.\n")
@@ -357,7 +357,7 @@ if (plot1_exists) fig_counter <- fig_counter + 1
 
 \newpage
 
-## **Chlorophyll-a, Total Phosphorus and Secchi Disk Transparency**
+## **Chlorophyll-a, total phosphorus and Secchi Disk transparency**
 
 ::: {custom-style="Description"}
 Chlorophyll-a is a photosynthetic pigment found in algae and plants and is used to estimate algal growth. Elevated chlorophyll-a levels often result from excess phosphorus, the nutrient that limits algal growth in freshwater. Transparency measures water clarity and is affected by algae, color and particulate matter.
@@ -748,7 +748,7 @@ if (length(cya_file) == 1) {
 }
 ```
 
-## **Other Observations:**
+## **Other observations:**
 
 **Color:**
 
@@ -928,7 +928,7 @@ ft_points <- flextable(points_data) |>
     padding.right = 3,
     part = "all"
   ) |>
-  fontsize(size = 10, part = "all") |>
+  fontsize(size = 11, part = "all") |>
   font(fontname = "Calibri", part = "all") |>
 
   # Layout
@@ -974,7 +974,7 @@ for (j in seq_len(ncol(points_data))) {
 ft_points
 ```
 
-::: {custom-style="Notes"}
+::: {style="font-size: 10pt;"}
 
 **Parameter units and abbreviations:**
 

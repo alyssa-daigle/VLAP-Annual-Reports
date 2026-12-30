@@ -21,6 +21,13 @@ report_gen <- function() {
     dir.create(REPORT_PATH, recursive = TRUE)
   }
 
+  # ---- completion tracking ----
+  COMPLETED_PATH <- file.path(REPORT_PATH, "completed")
+
+  if (!dir.exists(COMPLETED_PATH)) {
+    dir.create(COMPLETED_PATH, recursive = TRUE)
+  }
+
   # ---- load lake map (YEAR-agnostic static lookup file) ----
   LAKEMAP <- read.csv(file.path(INPUT_PATH, "LAKEMAP_final.csv"))
 
@@ -30,6 +37,17 @@ report_gen <- function() {
   for (i in seq_len(nrow(lake_reports))) {
     lake <- lake_reports$RELLAKE[i]
     town <- lake_reports$TOWN[i]
+
+    message(
+      "\nGenerating report ",
+      i,
+      " of ",
+      nrow(lake_reports),
+      ": ",
+      lake,
+      " - ",
+      town
+    )
 
     # ---- stations ----
     stations <- CYA_updated |>
@@ -55,17 +73,10 @@ report_gen <- function() {
       )
     }
 
-    if (length(pub_val) == 0) {
-      pub_val <- NA_character_
+    pub_val <- if (length(pub_val) == 0) {
+      NA_character_
     } else {
-      pub_val <- as.character(pub_val[[1]])
-    }
-
-    # Convert empty results to a single NA value
-    if (length(pub_val) == 0) {
-      pub_val <- NA
-    } else {
-      pub_val <- pub_val[[1]]
+      as.character(pub_val[[1]])
     }
 
     # ---- output file ----
@@ -80,6 +91,17 @@ report_gen <- function() {
         ".docx"
       )
     )
+
+    # ---- completion check ----
+    completion_file <- file.path(
+      COMPLETED_PATH,
+      basename(output_file)
+    )
+
+    if (file.exists(completion_file)) {
+      message("Skipping completed report: ", basename(output_file))
+      next
+    }
 
     # ---- render Rmd ----
     rmarkdown::render(
@@ -102,7 +124,7 @@ report_gen <- function() {
     doc <- officer::headers_replace_all_text(
       doc,
       old_value = "<<pub>>",
-      new_value = pub_val,
+      new_value = ifelse(is.na(pub_val), "", pub_val),
       only_at_cursor = FALSE
     )
 
@@ -129,8 +151,63 @@ report_gen <- function() {
       keywords = paste(tags, collapse = ", ")
     )
 
-    print(doc, target = output_file)
+    # ---- write finalized document locally ----
+    temp_output <- tempfile(
+      pattern = "vlap_report_",
+      fileext = ".docx"
+    )
+
+    print(
+      doc,
+      target = temp_output
+    )
+
+    # Verify temporary document
+    if (
+      !file.exists(temp_output) ||
+        file.info(temp_output)$size == 0
+    ) {
+      stop("Failed to create finalized report: ", lake, " - ", town)
+    }
+
+    # ---- copy finalized document to network drive ----
+    copied <- FALSE
+
+    for (attempt in seq_len(5)) {
+      copied <- file.copy(
+        from = temp_output,
+        to = output_file,
+        overwrite = TRUE
+      )
+
+      if (copied) {
+        break
+      }
+
+      Sys.sleep(2)
+    }
+
+    unlink(temp_output)
+
+    if (!copied) {
+      stop(
+        "Could not copy finalized report to network drive: ",
+        output_file
+      )
+    }
+
+    # ---- mark report as completed ----
+    marker_created <- file.create(completion_file)
+
+    if (!marker_created) {
+      stop(
+        "Report generated, but completion marker could not be created: ",
+        completion_file
+      )
+    }
+
+    message("Successfully completed: ", basename(output_file))
   }
 
-  message("All reports generated in: ", REPORT_PATH)
+  message("\nAll reports generated or already completed in: ", REPORT_PATH)
 }
